@@ -3,4 +3,4 @@ services:
     name: sakila123
     env: docker
     plan: free
-    dockerfilePath: Dockerfile
+    autoDeploy: true

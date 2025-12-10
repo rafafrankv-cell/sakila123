@@ -1,21 +1,27 @@
-# Imagen PHP con Apache
 FROM php:8.2-apache
 
-# Instalar extensiones necesarias para MySQL
+# Instalar extensiones PHP necesarias
 RUN docker-php-ext-install pdo pdo_mysql
 
-# Habilitar mod_rewrite (importante para cualquier routing)
+# Activar mod_rewrite para Laravel
 RUN a2enmod rewrite
 
-# Copiar todo el proyecto al servidor
+# Copiar el proyecto al contenedor
 COPY . /var/www/html/
+
+# Establecer document root en /public
+ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
+
+# Ajustar configuración de Apache
+RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
+    /etc/apache2/sites-available/000-default.conf \
+    && sed -ri -e 's!/var/www/!${APACHE_DOCUMENT_ROOT}../!g' \
+    /etc/apache2/apache2.conf
 
 # Permisos
 RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 755 /var/www/html
 
-# Exponer el puerto 80
 EXPOSE 80
 
-# Iniciar Apache
 CMD ["apache2-foreground"]
